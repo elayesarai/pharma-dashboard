@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FMCG Pharma Intelligence · UAE</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0d0f1a; --bg2:#141725; --card:#1a1e30; --card2:#1f2438;
+  --border:#252a3d; --t1:#e8eaf0; --t2:#8b92ad; --t3:#4d5470;
+  --ind:#6366f1; --blu:#4f8ef7; --grn:#10b981; --amb:#f59e0b;
+  --red:#ef4444; --pur:#a855f7; --cyn:#06b6d4; --pnk:#ec4899;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--t1);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;font-size:13px;}
+
+/* ── HEADER ── */
+.hdr{background:var(--bg2);border-bottom:1px solid var(--border);padding:12px 24px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:200;box-shadow:0 4px 20px rgba(0,0,0,.5);}
+.logo{display:flex;align-items:center;gap:11px;}
+.logo-ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;
+  background:linear-gradient(135deg,var(--ind),var(--blu));box-shadow:0 4px 12px rgba(99,102,241,.4);}
+.logo h1{font-size:15px;font-weight:700;letter-spacing:-.3px;}
+.logo p{font-size:10px;color:var(--t2);margin-top:1px;}
+.live{display:flex;align-items:center;gap:6px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2);
+  padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;color:var(--grn);}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--grn);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ── FILTERS ── */
+.filters{background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 24px;
+  display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;}
+.fg{display:flex;flex-direction:column;gap:4px;}
+.fl{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;}
+select,input[type=month]{
+  background:var(--card);border:1px solid var(--border);color:var(--t1);
+  padding:7px 11px;border-radius:8px;font-size:12px;outline:none;cursor:pointer;
+  transition:border-color .2s,box-shadow .2s;min-width:160px;}
+select:focus,input[type=month]:focus{border-color:var(--ind);box-shadow:0 0 0 3px rgba(99,102,241,.15);}
+select option{background:var(--card);}
+.btn{background:linear-gradient(135deg,var(--ind),var(--blu));color:#fff;border:none;
+  padding:8px 20px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;
+  transition:all .2s;box-shadow:0 4px 12px rgba(99,102,241,.3);white-space:nowrap;}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(99,102,241,.45);}
+.sep{width:1px;height:36px;background:var(--border);align-self:flex-end;}
+/* metric dropdown highlight */
+select#selMetric{border-color:var(--grn);box-shadow:0 0 0 2px rgba(16,185,129,.12);}
+select#selMetric:focus{border-color:var(--grn);box-shadow:0 0 0 3px rgba(16,185,129,.2);}
+/* SKU active indicator */
+.sku-active{border-color:var(--amb)!important;box-shadow:0 0 0 3px rgba(245,158,11,.15)!important;}
+.sku-row-hi{background:rgba(245,158,11,.08)!important;}
+.sku-row-hi td{border-bottom:1px solid rgba(245,158,11,.2)!important;}
+.sku-tag{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;
+  background:rgba(245,158,11,.15);color:var(--amb);padding:2px 9px;border-radius:20px;}
+
+/* ── MAIN ── */
+.main{padding:16px 24px;max-width:1700px;margin:0 auto;}
+
+/* ── BRAND INFO BAR ── */
+.bbar{display:flex;align-items:center;gap:10px;padding:11px 16px;
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  margin-bottom:14px;flex-wrap:wrap;}
+.bdot{width:11px;height:11px;border-radius:50%;flex-shrink:0;}
+.bname{font-size:14px;font-weight:700;}
+.bcat{font-size:10px;color:var(--ind);background:rgba(99,102,241,.12);
+  padding:3px 10px;border-radius:20px;font-weight:700;}
+.sp{flex:1;}
+.pill{display:flex;align-items:center;gap:5px;background:var(--bg2);
+  padding:4px 11px;border-radius:8px;font-size:11px;font-weight:600;}
+
+/* ── KPIs ── */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px;}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:16px 18px;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s;}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.4);}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:12px 12px 0 0;}
+.kpi.c1::before{background:var(--blu);}
+.kpi.c2::before{background:var(--grn);}
+.kpi.c3::before{background:var(--amb);}
+.kpi.c4::before{background:var(--pur);}
+.kpi.c5::before{background:var(--cyn);}
+.kico{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px;}
+.kpi.c1 .kico{background:rgba(79,142,247,.15);}
+.kpi.c2 .kico{background:rgba(16,185,129,.15);}
+.kpi.c3 .kico{background:rgba(245,158,11,.15);}
+.kpi.c4 .kico{background:rgba(168,85,247,.15);}
+.kpi.c5 .kico{background:rgba(6,182,212,.15);}
+.klbl{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:.6px;font-weight:600;}
+.kval{font-size:22px;font-weight:700;letter-spacing:-.5px;margin:3px 0 2px;}
+.ksub{font-size:11px;}
+.pos{color:var(--grn);}  .neg{color:var(--red);}  .neu{color:var(--t2);}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;}
+.ch{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;}
+.ct{font-size:13px;font-weight:700;}
+.cs{font-size:10px;color:var(--t2);margin-top:2px;}
+.badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:6px;white-space:nowrap;}
+.badge.ind{background:rgba(99,102,241,.15);color:var(--ind);}
+.badge.grn{background:rgba(16,185,129,.15);color:var(--grn);}
+.badge.amb{background:rgba(245,158,11,.15);color:var(--amb);}
+.badge.red{background:rgba(239,68,68,.15);color:var(--red);}
+.cwrap{position:relative;height:240px;}
+.cwrap.sm{height:190px;}
+
+/* ── GRID LAYOUTS ── */
+.g3{display:grid;grid-template-columns:3fr 2fr;gap:12px;margin-bottom:12px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.g3p{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:12px;}
+
+/* ── TOGGLE ── */
+.tg{display:flex;gap:3px;}
+.tb{padding:4px 11px;border-radius:6px;font-size:10px;font-weight:700;cursor:pointer;border:none;transition:all .15s;}
+.tb.on{background:rgba(99,102,241,.2);color:var(--ind);}
+.tb.off{background:transparent;color:var(--t2);}
+.tb:hover{color:var(--t1);}
+
+/* ── PRICE REVISION TABLE ── */
+.rtbl{width:100%;border-collapse:collapse;margin-top:8px;}
+.rtbl th{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.6px;font-weight:700;
+  padding:6px 10px;text-align:left;border-bottom:1px solid var(--border);}
+.rtbl td{padding:8px 10px;border-bottom:1px solid rgba(37,42,61,.5);}
+.rtbl tr:last-child td{border-bottom:none;}
+.rtbl tr:hover td{background:rgba(255,255,255,.02);}
+.rup{color:var(--red);font-weight:700;}
+.rdn{color:var(--grn);font-weight:700;}
+.rpill{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:700;display:inline-block;}
+.rpill.up{background:rgba(239,68,68,.12);color:var(--red);}
+.rpill.dn{background:rgba(16,185,129,.12);color:var(--grn);}
+.no-rev{text-align:center;padding:24px;color:var(--t3);font-size:12px;}
+
+/* ── PRODUCTS TABLE ── */
+.ptbl{width:100%;border-collapse:collapse;}
+.ptbl th{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.6px;font-weight:700;
+  padding:6px 10px;text-align:left;border-bottom:1px solid var(--border);}
+.ptbl td{padding:7px 10px;border-bottom:1px solid rgba(37,42,61,.5);vertical-align:middle;}
+.ptbl tr:last-child td{border-bottom:none;}
+.ptbl tr:hover td{background:rgba(255,255,255,.02);}
+.rnk{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;
+  border-radius:6px;font-size:11px;font-weight:700;}
+.rnk.g{background:rgba(245,158,11,.2);color:var(--amb);}
+.rnk.s{background:rgba(139,146,173,.2);color:#9ca3af;}
+.rnk.b{background:rgba(180,120,60,.2);color:#cd7c3f;}
+.rnk.n{background:rgba(99,102,241,.12);color:var(--ind);}
+.bbar2{width:80px;height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:3px;}
+.bfil{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--ind),var(--blu));}
+
+/* ── COMPETITOR LIST ── */
+.citem{display:flex;align-items:center;gap:9px;padding:8px 11px;
+  background:var(--bg2);border-radius:8px;margin-bottom:5px;}
+.cnum{font-size:11px;font-weight:700;color:var(--t3);width:16px;text-align:center;}
+.cdot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.cname{font-size:12px;font-weight:600;flex:1;}
+.cbar{width:65px;height:4px;background:var(--border);border-radius:3px;overflow:hidden;}
+.cbarIn{height:100%;border-radius:3px;}
+.cshare{font-size:11px;color:var(--t2);width:36px;text-align:right;font-weight:700;}
+
+/* ── MONTHLY TABLE ── */
+.mtbl-wrap{overflow-x:auto;margin-top:4px;}
+.mtbl{width:100%;border-collapse:collapse;min-width:800px;}
+.mtbl th{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.6px;font-weight:700;
+  padding:8px 12px;text-align:left;border-bottom:2px solid var(--border);white-space:nowrap;}
+.mtbl th.right{text-align:right;}
+.mtbl td{padding:8px 12px;border-bottom:1px solid rgba(37,42,61,.4);font-size:12px;white-space:nowrap;}
+.mtbl tr:last-child td{border-bottom:none;}
+.mtbl tr:hover td{background:rgba(255,255,255,.02);}
+.mtbl td.right{text-align:right;}
+.mtbl .mth-lbl{font-weight:700;color:var(--t1);}
+.mtbl .hi{background:rgba(99,102,241,.08)!important;}
+.mm-bar{display:inline-block;height:8px;background:linear-gradient(90deg,var(--ind),var(--blu));
+  border-radius:4px;vertical-align:middle;margin-left:6px;}
+.trend-grn{color:var(--grn);font-weight:700;}
+.trend-red{color:var(--red);font-weight:700;}
+.trend-neu{color:var(--t2);}
+
+/* ── SECTION HEADING ── */
+.sec-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding-bottom:8px;
+  border-bottom:1px solid var(--border);}
+.sec-hd .line{flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
+.sec-ttl{font-size:12px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.8px;}
+
+/* scrollbar */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+.scr{overflow-y:auto;max-height:290px;}
+
+/* responsive */
+@media(max-width:1200px){.kpis{grid-template-columns:repeat(3,1fr);}.g3,.g3p{grid-template-columns:1fr;}.g2{grid-template-columns:1fr;}}
+@media(max-width:768px){.kpis{grid-template-columns:repeat(2,1fr);}.filters{flex-direction:column;align-items:stretch;}.main{padding:12px;}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="logo">
+    <div class="logo-ico">💊</div>
+    <div>
+      <h1>FMCG Pharma Intelligence</h1>
+      <p>Sales &amp; Price Analytics · UAE Focus · 2024–2025</p>
+    </div>
+  </div>
+  <div class="live"><div class="dot"></div>Live Demo · Apr 2026</div>
+</header>
+
+<!-- FILTERS -->
+<div class="filters">
+  <div class="fg">
+    <span class="fl">Category</span>
+    <select id="selCat" onchange="onCatChange()">
+      <option value="pain">Pain &amp; Fever Care</option>
+      <option value="oral">Oral Analgesics / Pain Relief</option>
+      <option value="paste">Toothpaste</option>
+      <option value="wash">Mouthwash</option>
+    </select>
+  </div>
+  <div class="fg">
+    <span class="fl">Brand</span>
+    <select id="selBrand" onchange="onBrandChange()"></select>
+  </div>
+  <div class="fg">
+    <span class="fl">SKU</span>
+    <select id="selSKU" style="min-width:220px;max-width:280px;" onchange="onSKUChange()"></select>
+  </div>
+  <div class="sep"></div>
+  <div class="fg">
+    <span class="fl">Country</span>
+    <select id="selCountry">
+      <option value="UAE">🇦🇪 UAE</option>
+      <option value="Saudi Arabia">🇸🇦 Saudi Arabia</option>
+      <option value="Egypt">🇪🇬 Egypt</option>
+      <option value="Kuwait">🇰🇼 Kuwait</option>
+      <option value="Qatar">🇶🇦 Qatar</option>
+      <option value="Jordan">🇯🇴 Jordan</option>
+      <option value="Bahrain">🇧🇭 Bahrain</option>
+    </select>
+  </div>
+  <div class="fg">
+    <span class="fl">Period From</span>
+    <input type="month" id="fromDate" value="2024-01" min="2024-01" max="2026-03">
+  </div>
+  <div class="fg">
+    <span class="fl">Period To</span>
+    <input type="month" id="toDate" value="2026-03" min="2024-01" max="2026-03">
+  </div>
+  <div class="fg">
+    <span class="fl">View Metric</span>
+    <select id="selMetric" style="min-width:130px;" onchange="onMetricChange()">
+      <option value="volume">📦 Volume (Units)</option>
+      <option value="value">💰 Value (AED)</option>
+    </select>
+  </div>
+  <button class="btn" onclick="applyFilters()">▶ Apply</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- Brand Bar -->
+  <div class="bbar" id="bbar">
+    <div class="bdot" id="bdot"></div>
+    <div class="bname" id="bname"></div>
+    <div class="bcat" id="bcat"></div>
+    <div class="sp"></div>
+    <div class="pill" id="bskuPill" style="display:none;">📦 <span id="bskuName"></span></div>
+    <div class="pill">🏙️ <span id="bcountry"></span></div>
+    <div class="pill">📅 <span id="bperiod"></span></div>
+    <div class="pill">🏷️ <span id="bcurr"></span></div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpis">
+    <div class="kpi c1"><div class="kico">📦</div><div class="klbl">Total Sales Volume</div><div class="kval" id="k1">—</div><div class="ksub pos" id="k1s">—</div></div>
+    <div class="kpi c2"><div class="kico">💰</div><div class="klbl">Total Sales Value</div><div class="kval" id="k2">—</div><div class="ksub pos" id="k2s">—</div></div>
+    <div class="kpi c3"><div class="kico">🏷️</div><div class="klbl">Avg. Selling Price</div><div class="kval" id="k3">—</div><div class="ksub neu" id="k3s">—</div></div>
+    <div class="kpi c4"><div class="kico">📊</div><div class="klbl">Market Share</div><div class="kval" id="k4">—</div><div class="ksub pos" id="k4s">—</div></div>
+    <div class="kpi c5"><div class="kico">📈</div><div class="klbl">Price Revisions</div><div class="kval" id="k5">—</div><div class="ksub neu" id="k5s">—</div></div>
+  </div>
+
+  <!-- Sales Trend + Price History -->
+  <div class="g3">
+    <div class="card">
+      <div class="ch">
+        <div><div class="ct">Sales Trend</div><div class="cs" id="salesChartSub">Monthly volume &amp; value — selected period</div></div>
+        <div class="tg">
+          <button class="tb on" id="tbVol" onclick="setSV('volume')">Units</button>
+          <button class="tb off" id="tbVal" onclick="setSV('value')">Value</button>
+        </div>
+      </div>
+      <div class="cwrap"><canvas id="cSales"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ch">
+        <div><div class="ct">Price Revision History</div><div class="cs">Price evolution with revision markers</div></div>
+        <span class="badge amb" id="revBadge">—</span>
+      </div>
+      <div class="cwrap sm"><canvas id="cPrice"></canvas></div>
+      <div id="revTable" style="margin-top:10px;max-height:160px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Top 10 Products + Top 5 Competitors -->
+  <div class="g2">
+    <div class="card">
+      <div class="ch">
+        <div><div class="ct">Top 10 Products</div><div class="cs">Ranked by total volume in selected period &amp; country</div></div>
+        <span class="badge ind">Top 10</span>
+      </div>
+      <div class="scr">
+        <table class="ptbl">
+          <thead><tr><th>#</th><th>Product Name</th><th>Volume (Units)</th><th>Share</th><th>YoY</th></tr></thead>
+          <tbody id="prodBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch">
+        <div><div class="ct">Top 5 Competitors</div><div class="cs">Market share benchmarking · <span id="compCtry"></span></div></div>
+        <span class="badge grn">Intel</span>
+      </div>
+      <div class="cwrap sm"><canvas id="cComp"></canvas></div>
+      <div id="compList" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- Monthly Analysis Section -->
+  <div class="card">
+    <div class="sec-hd">
+      <span class="sec-ttl">📅 Month-wise Analysis</span>
+      <div class="line"></div>
+      <div class="tg">
+        <button class="tb on"  id="mtbVol" onclick="setMV('volume')">Volume</button>
+        <button class="tb off" id="mtbVal" onclick="setMV('value')">Value</button>
+        <button class="tb off" id="mtbPrc" onclick="setMV('price')">Price</button>
+      </div>
+    </div>
+    <div class="cwrap" style="height:200px;margin-bottom:14px;"><canvas id="cMonthly"></canvas></div>
+    <div class="mtbl-wrap">
+      <table class="mtbl">
+        <thead id="mtblHead"></thead>
+        <tbody id="mtblBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+/* ═══════════════════════════════════════════════════
+   MASTER DATA
+═══════════════════════════════════════════════════ */
+const FLAGS={'UAE':'🇦🇪','Saudi Arabia':'🇸🇦','Egypt':'🇪🇬','Kuwait':'🇰🇼','Qatar':'🇶🇦','Jordan':'🇯🇴','Bahrain':'🇧🇭'};
+const CURR={'UAE':'AED','Saudi Arabia':'SAR','Egypt':'EGP','Kuwait':'KWD','Qatar':'QAR','Jordan':'JOD','Bahrain':'BHD'};
+
+// All months Jan 2024 – Dec 2025
+const ALL_MONTHS=[];
+// Jan 2024 – Mar 2026
+const MONTH_LIMITS=[{y:2024,end:12},{y:2025,end:12},{y:2026,end:3}];
+MONTH_LIMITS.forEach(({y,end})=>{
+  for(let m=1;m<=end;m++){
+    const k=`${y}-${String(m).padStart(2,'0')}`;
+    const d=new Date(y,m-1,1);
+    ALL_MONTHS.push({key:k,label:d.toLocaleDateString('en-US',{month:'short',year:'2-digit'}),lbl2:d.toLocaleDateString('en-US',{month:'long',year:'numeric'}),year:y,month:m});
+  }
+});
+
+/* CATEGORIES */
+const CATEGORIES={
+  pain:{label:'Pain & Fever Care',icon:'🤒'},
+  oral:{label:'Oral Analgesics / Pain Relief',icon:'💊'},
+  paste:{label:'Toothpaste',icon:'🦷'},
+  wash:{label:'Mouthwash',icon:'🫙'}
+};
+
+/* ALL BRANDS */
+const BRANDS={
+
+  /* ───── PAIN & FEVER CARE ───── */
+  Panadol:{cat:'pain',color:'#ef4444',
+    companyColor:'#ef4444',
+    products:['Panadol Regular 500mg x24','Panadol Extra 500/65mg x24','Panadol Night x24','Panadol Children Syrup 120ml','Panadol Soluble 500mg x24','Panadol Cold & Flu x24','Panadol Advance 500mg x24','Panadol Osteo 665mg x96','Panadol Baby Drops 15ml','Panadol Period x16'],
+    competitors:[
+      {name:'Adol 500mg (Julphar)',color:'#10b981'},
+      {name:'Calpol Syrup (GSK)',color:'#f59e0b'},
+      {name:'Tempra 120ml',color:'#a855f7'},
+      {name:'Efferalgan 500mg',color:'#06b6d4'},
+      {name:'Paracetamol Generic',color:'#6366f1'}
+    ],
+    ownShare:36.8,compShare:[16.2,10.5,7.8,5.4,4.1],
+    baseSales:{'UAE':1950,'Saudi Arabia':3200,'Egypt':5500,'Kuwait':680,'Qatar':520,'Jordan':980,'Bahrain':380},
+    basePrices:{'UAE':14.0,'Saudi Arabia':12.5,'Egypt':38.0,'Kuwait':1.2,'Qatar':15.0,'Jordan':8.5,'Bahrain':1.3},
+    priceRevisions:{
+      'UAE':[
+        {monthKey:'2024-05',from:14.0,to:14.75,reason:'Annual price adjustment'},
+        {monthKey:'2025-03',from:14.75,to:15.5,reason:'Raw material cost increase'}
+      ],
+      'Saudi Arabia':[
+        {monthKey:'2024-05',from:12.5,to:13.0,reason:'Annual price adjustment'},
+        {monthKey:'2025-02',from:13.0,to:13.5,reason:'Cost increase'}
+      ],
+      'Egypt':[
+        {monthKey:'2024-02',from:38.0,to:45.0,reason:'Currency devaluation'},
+        {monthKey:'2024-08',from:45.0,to:52.0,reason:'Inflation adjustment'},
+        {monthKey:'2025-02',from:52.0,to:60.0,reason:'Production cost'},
+        {monthKey:'2025-09',from:60.0,to:68.0,reason:'Market adjustment'}
+      ],
+      'Kuwait':[{monthKey:'2024-07',from:1.2,to:1.25,reason:'Annual adjustment'}],
+      'Qatar':[{monthKey:'2024-05',from:15.0,to:15.75,reason:'Annual adjustment'},{monthKey:'2025-05',from:15.75,to:16.5,reason:'Cost adjustment'}],
+      'Jordan':[{monthKey:'2024-06',from:8.5,to:9.0,reason:'Annual adjustment'}],
+      'Bahrain':[{monthKey:'2024-06',from:1.3,to:1.35,reason:'Annual adjustment'}]
+    }
+  },
+
+  Adol:{cat:'pain',color:'#10b981',
+    products:['Adol 500mg Tablets x24','Adol Junior Syrup 120ml','Adol Forte 665mg x24','Adol Infant Drops 15ml','Adol Effervescent 500mg x20','Adol 250mg Syrup 120ml','Adol Suspension 250mg/5ml','Adol SR 665mg x24','Adol Cold & Flu x24','Adol Extra 500/65mg x24'],
+    competitors:[
+      {name:'Panadol Regular (GSK)',color:'#ef4444'},
+      {name:'Calpol 120ml Syrup',color:'#f59e0b'},
+      {name:'Tempra Infant Drops',color:'#6366f1'},
+      {name:'Efferalgan 500mg',color:'#a855f7'},
+      {name:'Fevadol Suspension',color:'#06b6d4'}
+    ],
+    ownShare:28.6,compShare:[24.5,8.5,7.2,5.8,4.1],
+    baseSales:{'UAE':1200,'Saudi Arabia':1800,'Egypt':2800,'Kuwait':420,'Qatar':310,'Jordan':580,'Bahrain':220},
+    basePrices:{'UAE':11.0,'Saudi Arabia':9.5,'Egypt':28.0,'Kuwait':0.95,'Qatar':11.5,'Jordan':6.5,'Bahrain':1.0},
+    priceRevisions:{
+      'UAE':[
+        {monthKey:'2024-06',from:11.0,to:11.75,reason:'Annual adjustment'},
+        {monthKey:'2025-04',from:11.75,to:12.5,reason:'Cost increase'}
+      ],
+      'Saudi Arabia':[{monthKey:'2024-06',from:9.5,to:10.0,reason:'Annual adjustment'},{monthKey:'2025-03',from:10.0,to:10.5,reason:'Cost adjustment'}],
+      'Egypt':[{monthKey:'2024-03',from:28.0,to:35.0,reason:'Currency devaluation'},{monthKey:'2024-09',from:35.0,to:42.0,reason:'Inflation'},{monthKey:'2025-03',from:42.0,to:48.0,reason:'Cost increase'},{monthKey:'2025-10',from:48.0,to:52.0,reason:'Realignment'}],
+      'Kuwait':[{monthKey:'2024-08',from:0.95,to:1.0,reason:'Annual adjustment'}],
+      'Qatar':[{monthKey:'2024-06',from:11.5,to:12.0,reason:'Annual adjustment'},{monthKey:'2025-06',from:12.0,to:12.75,reason:'Cost adjustment'}],
+      'Jordan':[{monthKey:'2024-07',from:6.5,to:7.0,reason:'Annual adjustment'}],
+      'Bahrain':[{monthKey:'2024-07',from:1.0,to:1.05,reason:'Annual adjustment'}]
+    }
+  },
+
+  Calpol:{cat:'pain',color:'#f59e0b',
+    products:['Calpol 120ml Strawberry','Calpol 200ml Strawberry','Calpol Six Plus 250mg','Calpol Infant Drops 30ml','Calpol Paracetamol 500mg x16','Calpol Night Time 120ml','Calpol Paed Sachets x12','Calpol Fast Melts x24','Calpol Colour Free 120ml','Calpol Vapour Plug'],
+    competitors:[
+      {name:'Panadol Children Syrup',color:'#ef4444'},
+      {name:'Adol Junior 120ml',color:'#10b981'},
+      {name:'Tempra 120ml Syrup',color:'#6366f1'},
+      {name:'Fevadol Paed 120ml',color:'#a855f7'},
+      {name:'Brufen Susp 120ml',color:'#06b6d4'}
+    ],
+    ownShare:22.4,compShare:[28.5,18.2,10.5,7.8,5.2],
+    baseSales:{'UAE':540,'Saudi Arabia':680,'Egypt':1100,'Kuwait':160,'Qatar':140,'Jordan':220,'Bahrain':95},
+    basePrices:{'UAE':19.5,'Saudi Arabia':17.0,'Egypt':55.0,'Kuwait':1.8,'Qatar':20.0,'Jordan':12.0,'Bahrain':1.75},
+    priceRevisions:{
+      'UAE':[
+        {monthKey:'2024-05',from:19.5,to:20.5,reason:'Annual price adjustment'},
+        {monthKey:'2025-03',from:20.5,to:21.5,reason:'Cost adjustment'}
+      ],
+      'Saudi Arabia':[{monthKey:'2024-06',from:17.0,to:18.0,reason:'Annual adjustment'}],
+      'Egypt':[{monthKey:'2024-03',from:55.0,to:65.0,reason:'Currency impact'},{monthKey:'2025-01',from:65.0,to:75.0,reason:'Inflation'}],
+      'Kuwait':[{monthKey:'2024-07',from:1.8,to:1.9,reason:'Annual adjustment'}],
+      'Qatar':[{monthKey:'2024-06',from:20.0,to:21.0,reason:'Annual adjustment'}],
+      'Jordan':[{monthKey:'2024-07',from:12.0,to:12.5,reason:'Annual adjustment'}],
+      'Bahrain':[{monthKey:'2024-07',from:1.75,to:1.85,reason:'Annual adjustment'}]
+    }
+  },
+
+  /* ───── ORAL ANALGESICS ───── */
+  Brufen:{cat:'oral',color:'#f59e0b',
+    products:['Brufen 400mg Tabs x24','Brufen 600mg Tabs x24','Brufen Retard 800mg x24','Brufen 200mg Susp 100ml','Brufen Granules 600mg x20','Brufen Effervescent 400mg x20','Brufen Plus 400mg x24','Brufen Gel 5% 100g','Brufen Syrup 100mg/5ml 100ml','Brufen 200mg Tabs x48'],
+    competitors:[
+      {name:'Nurofen 400mg (Reckitt)',color:'#ef4444'},
+      {name:'Advil 400mg (Haleon)',color:'#6366f1'},
+      {name:'Voltaren Rapid 50mg',color:'#10b981'},
+      {name:'Arcoxia 90mg (MSD)',color:'#a855f7'},
+      {name:'Panadol Extra (GSK)',color:'#06b6d4'}
+    ],
+    ownShare:29.4,compShare:[22.5,15.8,12.2,8.5,6.1],
+    baseSales:{'UAE':920,'Saudi Arabia':1400,'Egypt':2200,'Kuwait':290,'Qatar':220,'Jordan':380,'Bahrain':150},
+    basePrices:{'UAE':22.5,'Saudi Arabia':20.0,'Egypt':65.0,'Kuwait':2.0,'Qatar':23.5,'Jordan':14.0,'Bahrain':2.1},
+    priceRevisions:{
+      'UAE':[
+        {monthKey:'2024-04',from:22.5,to:23.5,reason:'Annual price adjustment'},
+        {monthKey:'2025-02',from:23.5,to:25.0,reason:'Cost of goods increase'}
+      ],
+      'Saudi Arabia':[{monthKey:'2024-05',from:20.0,to:21.0,reason:'Annual adjustment'}],
+      'Egypt':[{monthKey:'2024-03',from:65.0,to:78.0,reason:'Currency devaluation'},{monthKey:'2024-10',from:78.0,to:90.0,reason:'Inflation'},{monthKey:'2025-05',from:90.0,to:102.0,reason:'Cost increase'}],
+      'Kuwait':[{monthKey:'2024-06',from:2.0,to:2.1,reason:'Annual adjustment'}],
+      'Qatar':[{monthKey:'2024-04',from:23.5,to:24.5,reason:'Annual adjustment'},{monthKey:'2025-03',from:24.5,to:25.5,reason:'Cost adjustment'}],
+      'Jordan':[{monthKey:'2024-07',from:14.0,to:14.75,reason:'Annual adjustment'}],
+      'Bahrain':[{monthKey:'2024-06',from:2.1,to:2.2,reason:'Annual adjustment'}]
+    }
+  },
+
+  Nurofen:{cat:'oral',color:'#ec4899',
+    products:['Nurofen 200mg Tabs x24','Nurofen 400mg Tabs x24','Nurofen Express 400mg x24','Nurofen Plus 200/12.8mg x24','Nurofen Cold & Flu x24','Nurofen Meltlets 200mg x24','Nurofen Migraine 400mg x24','Nurofen Junior 100mg/5ml 150ml','Nurofen Gel 5% 100g','Nurofen Period Pain 200mg x16'],
+    competitors:[
+      {name:'Brufen 400mg (Abbott)',color:'#f59e0b'},
+      {name:'Advil 400mg (Haleon)',color:'#6366f1'},
+      {name:'Voltaren Rapid 50mg',color:'#10b981'},
+      {name:'Arcoxia 90mg (MSD)',color:'#a855f7'},
+      {name:'Panadol Extra (GSK)',color:'#ef4444'}
+    ],
+    ownShare:24.8,compShare:[25.2,16.5,11.8,7.9,5.8],
+    baseSales:{'UAE':780,'Saudi Arabia':1050,'Egypt':1650,'Kuwait':240,'Qatar':185,'Jordan':310,'Bahrain':125},
+    basePrices:{'UAE':32.0,'Saudi Arabia':28.5,'Egypt':92.0,'Kuwait':2.8,'Qatar':33.5,'Jordan':19.5,'Bahrain':2.9},
+    priceRevisions:{
+      'UAE':[
+        {monthKey:'2024-04',from:32.0,to:34.0,reason:'Annual price adjustment'},
+        {monthKey:'2025-01',from:34.0,to:36.0,reason:'Cost increase'}
+      ],
+      'Saudi Arabia':[{monthKey:'2024-05',from:28.5,to:30.0,reason:'Annual adjustment'}],
+      'Egypt':[{monthKey:'2024-02',from:92.0,to:110.0,reason:'Currency impact'},{monthKey:'2024-09',from:110.0,to:125.0,reason:'Inflation'},{monthKey:'2025-03',from:125.0,to:140.0,reason:'Cost increase'}],
+      'Kuwait':[{monthKey:'2024-06',from:2.8,to:2.95,reason:'Annual adjustment'}],
+      'Qatar':[{monthKey:'2024-04',from:33.5,to:35.0,reason:'Annual adjustment'},{monthKey:'2025-04',from:35.0,to:36.5,reason:'Cost adjustment'}],
+      'Jordan':[{monthKey:'2024-07',from:19.5,to:20.5,reason:'Annual adjustment'}],
+      'Bahrain':[{monthKey:'2024-06',from:2.9,to:3.05,reason:'Annual adjustment'}]
+    }
+  },
+
+  Voltaren:{cat:'oral',color:'#06b6d4',
+    products:['Voltaren Rapid 50mg x20','Voltaren 75mg SR x20','Voltaren 100mg SR x10','Voltaren Gel 1% 100g','Voltaren Gel 2% 150g','Voltaren Emulgel 1% 100g','Voltaren K 12.5mg x20','Voltaren Supp 100mg x5','Voltaren Ophtha Eye Drops','Voltaren Actigo Extra 25mg x20'],
+    competitors:[
+      {name:'Brufen 400mg (Abbott)',color:'#f59e0b'},
+      {name:'Nurofen 400mg (Reckitt)',color:'#ec4899'},
+      {name:'Arcoxia 90mg (MSD)',color:'#a855f7'},
+      {name:'Celebrex 200mg (Pfizer)',color:'#ef4444'},
+      {name:'Mobic 15mg (BI)',color:'#10b981'}
+    ],
+    ownShare:26.2,compShare:[20.8,15.5,13.2,10.5,7.8],
+    baseSales:{'UAE':640,'Saudi Arabia':920,'Egypt':1400,'Kuwait':198,'Qatar':152,'Jordan':265,'Bahrain':105},
+    basePrices:{'UAE':38.5,'Saudi Arabia':34.0,'Egypt':112.0,'Kuwait':3.3,'Qatar':40.0,'Jordan':23.5,'Bahrain':3.4},
+    priceRevisions:{
+      'UAE':[
+        {monthKey:'2024-04',from:38.5,to:40.5,reason:'Annual price adjustment'},
+        {monthKey:'2025-02',from:40.5,to:42.5,reason:'Cost increase'}
+      ],
+      'Saudi Arabia':[{monthKey:'2024-05',from:34.0,to:35.5,reason:'Annual adjustment'}],
+      'Egypt':[{monthKey:'2024-02',from:112.0,to:132.0,reason:'Currency impact'},{monthKey:'2024-08',from:132.0,to:150.0,reason:'Inflation'}],
+      'Kuwait':[{monthKey:'2024-06',from:3.3,to:3.5,reason:'Annual adjustment'}],
+      'Qatar':[{monthKey:'2024-04',from:40.0,to:42.0,reason:'Annual adjustment'},{monthKey:'2025-04',from:42.0,to:44.0,reason:'Cost adjustment'}],
+      'Jordan':[{monthKey:'2024-07',from:23.5,to:24.5,reason:'Annual adjustment'}],
+      'Bahrain':[{monthKey:'2024-06',from:3.4,to:3.6,reason:'Annual adjustment'}]
+    }
+  },
+
+  /* ───── TOOTHPASTE ───── */
+  Sensodyne:{cat:'paste',color:'#6366f1',
+    products:['Sensodyne Rapid Relief 75ml','Sensodyne Repair & Protect 75ml','Sensodyne Whitening 75ml','Sensodyne Complete Protection 75ml','Sensodyne Fresh Mint 75ml','Sensodyne True White 75ml','Sensodyne Deep Clean 75ml','Sensodyne Multi-Care 75ml','Sensodyne Pronamel 75ml','Sensodyne Gentle Whitening 75ml'],
+    competitors:[
+      {name:'Colgate Sensitive Pro-Relief',color:'#ef4444'},
+      {name:'Oral-B Pro-Expert Sensitive',color:'#f59e0b'},
+      {name:'Parodontax Active Gum',color:'#10b981'},
+      {name:'Elmex Sensitive Plus',color:'#a855f7'},
+      {name:'Aquafresh Sensitive',color:'#06b6d4'}
+    ],
+    ownShare:30.4,compShare:[22.5,14.8,11.2,9.8,7.5],
+    baseSales:{'UAE':620,'Saudi Arabia':850,'Egypt':1200,'Kuwait':280,'Qatar':195,'Jordan':320,'Bahrain':145},
+    basePrices:{'UAE':32.0,'Saudi Arabia':28.5,'Egypt':85.0,'Kuwait':3.2,'Qatar':35.0,'Jordan':22.0,'Bahrain':3.2},
+    priceRevisions:{
+      'UAE':[
+        {monthKey:'2024-04',from:32.0,to:34.5,reason:'Annual price adjustment'},
+        {monthKey:'2025-01',from:34.5,to:36.0,reason:'Cost adjustment'}
+      ],
+      'Saudi Arabia':[{monthKey:'2024-04',from:28.5,to:30.0,reason:'Annual price adjustment'},{monthKey:'2024-10',from:30.0,to:31.5,reason:'Raw material cost'},{monthKey:'2025-05',from:31.5,to:33.0,reason:'Market repositioning'}],
+      'Egypt':[{monthKey:'2024-03',from:85.0,to:95.0,reason:'Currency impact'},{monthKey:'2024-09',from:95.0,to:110.0,reason:'Inflation'},{monthKey:'2025-04',from:110.0,to:125.0,reason:'Import cost'},{monthKey:'2025-10',from:125.0,to:135.0,reason:'Realignment'}],
+      'Kuwait':[{monthKey:'2024-06',from:3.2,to:3.4,reason:'Annual adjustment'}],
+      'Qatar':[{monthKey:'2024-04',from:35.0,to:37.0,reason:'Annual adjustment'},{monthKey:'2025-04',from:37.0,to:39.0,reason:'Annual adjustment'}],
+      'Jordan':[{monthKey:'2024-07',from:22.0,to:23.5,reason:'Cost adjustment'}],
+      'Bahrain':[{monthKey:'2024-05',from:3.2,to:3.4,reason:'Annual adjustment'}]
+    }
+  },
+
+  Colgate:{cat:'paste',color:'#ef4444',
+    products:['Colgate Total Advanced 75ml','Colgate Sensitive Instant Relief 75ml','Colgate Max White Expert 75ml','Colgate Triple Action 75ml','Colgate Charcoal Clean 75ml','Colgate Cavity Protection 75ml','Colgate Optic White 75ml','Colgate Kids 50ml','Colgate Enamel Protect 75ml','Colgate Gum Invigorate 75ml'],
+    competitors:[
+      {name:'Sensodyne Rapid Relief',color:'#6366f1'},
+      {name:'Oral-B Pro-Expert 75ml',color:'#f59e0b'},
+      {name:'Parodontax Active 75ml',color:'#10b981'},
+      {name:'Signal White Now 75ml',color:'#a855f7'},
+      {name:'Crest Complete 75ml',color:'#06b6d4'}
+    ],
+    ownShare:35.2,compShare:[18.8,14.2,10.5,8.8,5.5],
+    baseSales:{'UAE':2200,'Saudi Arabia':2850,'Egypt':4800,'Kuwait':680,'Qatar':520,'Jordan':840,'Bahrain':310},
+    basePrices:{'UAE':14.5,'Saudi Arabia':13.0,'Egypt':42.0,'Kuwait':1.3,'Qatar':15.5,'Jordan':9.5,'Bahrain':1.35},
+    priceRevisions:{
+      'UAE':[
+        {monthKey:'2024-05',from:14.5,to:15.5,reason:'Annual price adjustment'},
+        {monthKey:'2025-02',from:15.5,to:16.5,reason:'Commodity cost increase'}
+      ],
+      'Saudi Arabia':[{monthKey:'2024-05',from:13.0,to:13.75,reason:'Annual adjustment'}],
+      'Egypt':[{monthKey:'2024-02',from:42.0,to:50.0,reason:'Currency impact'},{monthKey:'2024-08',from:50.0,to:58.0,reason:'Inflation'},{monthKey:'2025-02',from:58.0,to:66.0,reason:'Cost increase'}],
+      'Kuwait':[{monthKey:'2024-07',from:1.3,to:1.4,reason:'Annual adjustment'}],
+      'Qatar':[{monthKey:'2024-05',from:15.5,to:16.5,reason:'Annual adjustment'},{monthKey:'2025-04',from:16.5,to:17.5,reason:'Cost adjustment'}],
+      'Jordan':[{monthKey:'2024-07',from:9.5,to:10.0,reason:'Annual adjustment'}],
+      'Bahrain':[{monthKey:'2024-06',from:1.35,to:1.45,reason:'Annual adjustment'}]
+    }
+  },
+
+  OralB:{cat:'paste',color:'#4f8ef7',
+    products:['Oral-B Pro-Expert 75ml','Oral-B 3D White 75ml','Oral-B Sensitive 75ml','Oral-B Gum & Enamel 75ml','Oral-B Complete 7 75ml','Oral-B Anti-Cavity 75ml','Oral-B Charcoal 75ml','Oral-B Kids 75ml','Oral-B Repair 75ml','Oral-B Whitening Therapy 75ml'],
+    competitors:[
+      {name:'Sensodyne Complete 75ml',color:'#6366f1'},
+      {name:'Colgate Total Advanced',color:'#ef4444'},
+      {name:'Parodontax Complete 75ml',color:'#10b981'},
+      {name:'Signal Whitening 75ml',color:'#a855f7'},
+      {name:'Aquafresh Triple 75ml',color:'#06b6d4'}
+    ],
+    ownShare:27.8,compShare:[21.4,20.2,12.5,9.2,6.8],
+    baseSales:{'UAE':1450,'Saudi Arabia':1820,'Egypt':2950,'Kuwait':440,'Qatar':335,'Jordan':540,'Bahrain':195},
+    basePrices:{'UAE':24.5,'Saudi Arabia':22.0,'Egypt':72.0,'Kuwait':2.2,'Qatar':26.0,'Jordan':15.5,'Bahrain':2.3},
+    priceRevisions:{
+      'UAE':[
+        {monthKey:'2024-05',from:24.5,to:26.0,reason:'Annual price adjustment'},
+        {monthKey:'2025-03',from:26.0,to:27.5,reason:'Cost increase'}
+      ],
+      'Saudi Arabia':[{monthKey:'2024-05',from:22.0,to:23.5,reason:'Annual adjustment'}],
+      'Egypt':[{monthKey:'2024-02',from:72.0,to:86.0,reason:'Currency impact'},{monthKey:'2024-09',from:86.0,to:98.0,reason:'Inflation'},{monthKey:'2025-03',from:98.0,to:110.0,reason:'Cost increase'}],
+      'Kuwait':[{monthKey:'2024-07',from:2.2,to:2.35,reason:'Annual adjustment'}],
+      'Qatar':[{monthKey:'2024-05',from:26.0,to:27.5,reason:'Annual adjustment'},{monthKey:'2025-04',from:27.5,to:29.0,reason:'Cost adjustment'}],
+      'Jordan':[{monthKey:'2024-07',from:15.5,to:16.5,reason:'Annual adjustment'}],
+      'Bahrain':[{monthKey:'2024-06',from:2.3,to:2.45,reason:'Annual adjustment'}]
+    }
+  },
+
+  /* ───── MOUTHWASH ───── */
+  Listerine:{cat:'wash',color:'#06b6d4',
+    products:['Listerine Cool Mint 500ml','Listerine Total Care 500ml','Listerine Whitening 500ml','Listerine Gum Therapy 500ml','Listerine Sensitive 500ml','Listerine Charcoal 500ml','Listerine Cavity Protection 500ml','Listerine Kids 250ml','Listerine Zero Alcohol 500ml','Listerine Naturals 400ml'],
+    competitors:[
+      {name:'Colgate Plax 500ml',color:'#ef4444'},
+      {name:'Oral-B Pro-Expert Rinse',color:'#4f8ef7'},
+      {name:'Corsodyl 300ml (GSK)',color:'#10b981'},
+      {name:'Signal Expert 500ml',color:'#a855f7'},
+      {name:'Reach 500ml',color:'#f59e0b'}
+    ],
+    ownShare:38.5,compShare:[22.8,14.5,10.2,7.5,4.8],
+    baseSales:{'UAE':680,'Saudi Arabia':920,'Egypt':1400,'Kuwait':210,'Qatar':165,'Jordan':280,'Bahrain':115},
+    basePrices:{'UAE':24.0,'Saudi Arabia':22.0,'Egypt':72.0,'Kuwait':2.1,'Qatar':25.5,'Jordan':15.5,'Bahrain':2.2},
+    priceRevisions:{
+      'UAE':[
+        {monthKey:'2024-04',from:24.0,to:25.5,reason:'Annual price adjustment'},
+        {monthKey:'2025-02',from:25.5,to:27.0,reason:'Cost of goods increase'}
+      ],
+      'Saudi Arabia':[{monthKey:'2024-05',from:22.0,to:23.5,reason:'Annual adjustment'}],
+      'Egypt':[{monthKey:'2024-02',from:72.0,to:86.0,reason:'Currency impact'},{monthKey:'2024-08',from:86.0,to:98.0,reason:'Inflation'},{monthKey:'2025-03',from:98.0,to:110.0,reason:'Cost increase'}],
+      'Kuwait':[{monthKey:'2024-06',from:2.1,to:2.25,reason:'Annual adjustment'}],
+      'Qatar':[{monthKey:'2024-04',from:25.5,to:27.0,reason:'Annual adjustment'},{monthKey:'2025-04',from:27.0,to:28.5,reason:'Cost adjustment'}],
+      'Jordan':[{monthKey:'2024-07',from:15.5,to:16.5,reason:'Annual adjustment'}],
+      'Bahrain':[{monthKey:'2024-06',from:2.2,to:2.35,reason:'Annual adjustment'}]
+    }
+  },
+
+  ColgatePlax:{cat:'wash',color:'#f59e0b',
+    products:['Colgate Plax Fresh Mint 500ml','Colgate Plax Whitening 500ml','Colgate Plax Multi-Protection 500ml','Colgate Plax Herbal 500ml','Colgate Plax Sensitive 500ml','Colgate Plax Kids 250ml','Colgate Plax Charcoal 500ml','Colgate Plax Icy Blast 500ml','Colgate Plax Soft Mint 500ml','Colgate Plax Complete Care 500ml'],
+    competitors:[
+      {name:'Listerine Cool Mint 500ml',color:'#06b6d4'},
+      {name:'Oral-B Pro-Expert Rinse',color:'#4f8ef7'},
+      {name:'Corsodyl 300ml (GSK)',color:'#10b981'},
+      {name:'Signal Expert Rinse',color:'#a855f7'},
+      {name:'Reach Mouthwash 500ml',color:'#ef4444'}
+    ],
+    ownShare:24.5,compShare:[32.2,14.8,10.5,7.8,5.2],
+    baseSales:{'UAE':420,'Saudi Arabia':580,'Egypt':920,'Kuwait':135,'Qatar':105,'Jordan':185,'Bahrain':72},
+    basePrices:{'UAE':18.5,'Saudi Arabia':16.5,'Egypt':55.0,'Kuwait':1.6,'Qatar':19.5,'Jordan':11.5,'Bahrain':1.65},
+    priceRevisions:{
+      'UAE':[
+        {monthKey:'2024-05',from:18.5,to:19.5,reason:'Annual price adjustment'},
+        {monthKey:'2025-03',from:19.5,to:20.5,reason:'Cost adjustment'}
+      ],
+      'Saudi Arabia':[{monthKey:'2024-05',from:16.5,to:17.5,reason:'Annual adjustment'}],
+      'Egypt':[{monthKey:'2024-02',from:55.0,to:65.0,reason:'Currency impact'},{monthKey:'2024-08',from:65.0,to:75.0,reason:'Inflation'},{monthKey:'2025-02',from:75.0,to:84.0,reason:'Cost increase'}],
+      'Kuwait':[{monthKey:'2024-07',from:1.6,to:1.7,reason:'Annual adjustment'}],
+      'Qatar':[{monthKey:'2024-05',from:19.5,to:20.5,reason:'Annual adjustment'},{monthKey:'2025-05',from:20.5,to:21.5,reason:'Cost adjustment'}],
+      'Jordan':[{monthKey:'2024-07',from:11.5,to:12.0,reason:'Annual adjustment'}],
+      'Bahrain':[{monthKey:'2024-06',from:1.65,to:1.75,reason:'Annual adjustment'}]
+    }
+  },
+
+  Corsodyl:{cat:'wash',color:'#10b981',
+    products:['Corsodyl 0.2% 300ml','Corsodyl Mint 300ml','Corsodyl Daily 500ml','Corsodyl Complete Protection 500ml','Corsodyl Intensive Treatment 300ml','Corsodyl Alcohol-Free 300ml','Corsodyl Gum Plus Enamel 500ml','Corsodyl Whitening 500ml','Corsodyl Kids 300ml','Corsodyl Travel Size 100ml'],
+    competitors:[
+      {name:'Listerine Gum Therapy',color:'#06b6d4'},
+      {name:'Colgate Plax Multi-Prot.',color:'#f59e0b'},
+      {name:'Oral-B Pro-Expert Rinse',color:'#4f8ef7'},
+      {name:'Parodontax Mouthwash',color:'#6366f1'},
+      {name:'Signal Expert Rinse',color:'#a855f7'}
+    ],
+    ownShare:18.8,compShare:[30.5,22.5,14.8,7.5,5.2],
+    baseSales:{'UAE':310,'Saudi Arabia':420,'Egypt':680,'Kuwait':95,'Qatar':75,'Jordan':135,'Bahrain':52},
+    basePrices:{'UAE':28.5,'Saudi Arabia':25.5,'Egypt':82.0,'Kuwait':2.5,'Qatar':30.0,'Jordan':17.5,'Bahrain':2.55},
+    priceRevisions:{
+      'UAE':[
+        {monthKey:'2024-04',from:28.5,to:30.0,reason:'Annual price adjustment'},
+        {monthKey:'2025-02',from:30.0,to:31.5,reason:'Cost increase'}
+      ],
+      'Saudi Arabia':[{monthKey:'2024-05',from:25.5,to:27.0,reason:'Annual adjustment'}],
+      'Egypt':[{monthKey:'2024-03',from:82.0,to:96.0,reason:'Currency impact'},{monthKey:'2025-01',from:96.0,to:110.0,reason:'Inflation'}],
+      'Kuwait':[{monthKey:'2024-06',from:2.5,to:2.65,reason:'Annual adjustment'}],
+      'Qatar':[{monthKey:'2024-04',from:30.0,to:31.5,reason:'Annual adjustment'},{monthKey:'2025-04',from:31.5,to:33.0,reason:'Cost adjustment'}],
+      'Jordan':[{monthKey:'2024-07',from:17.5,to:18.5,reason:'Annual adjustment'}],
+      'Bahrain':[{monthKey:'2024-06',from:2.55,to:2.7,reason:'Annual adjustment'}]
+    }
+  }
+};
+
+/* ═══════════════════════════════════════════════════
+   CATEGORY → BRANDS MAP
+═══════════════════════════════════════════════════ */
+const CAT_BRANDS={
+  pain:['Panadol','Adol','Calpol'],
+  oral:['Brufen','Nurofen','Voltaren'],
+  paste:['Sensodyne','Colgate','OralB'],
+  wash:['Listerine','ColgatePlax','Corsodyl']
+};
+const BRAND_DISPLAY={'OralB':'Oral-B','ColgatePlax':'Colgate Plax'};
+function displayName(k){return BRAND_DISPLAY[k]||k;}
+
+/* ═══════════════════════════════════════════════════
+   DATA GENERATORS
+═══════════════════════════════════════════════════ */
+function sr(s){let x=Math.sin(s*9301+49297)*233280;return x-Math.floor(x);}
+
+function genSales(brand,country,months){
+  const b=BRANDS[brand];
+  const base=b.baseSales[country]||500;
+  const g=brand==='Panadol'?0.09:brand==='Colgate'?0.06:brand==='Listerine'?0.07:0.055;
+  const seas=0.10;
+  return months.map((m,i)=>{
+    const noise=0.93+sr(i*997+brand.charCodeAt(0)*7+country.charCodeAt(0)*3)*0.14;
+    const gf=Math.pow(1+g,i/12);
+    const sf=1+seas*Math.sin((i/12)*2*Math.PI-Math.PI/2);
+    const ramadan=(b.cat==='pain'&&m.month>=3&&m.month<=4)?1.12:1;
+    const summer=(b.cat==='paste'&&m.month>=6&&m.month<=8)?1.06:1;
+    const winter=(b.cat==='wash'&&(m.month===12||m.month<=2))?1.08:1;
+    return Math.round(base*gf*sf*noise*ramadan*summer*winter);
+  });
+}
+
+function genPrices(brand,country,months){
+  const b=BRANDS[brand];
+  const revs=(b.priceRevisions[country]||[]).slice().sort((a,c)=>a.monthKey.localeCompare(c.monthKey));
+  return months.map(m=>{
+    const prior=revs.filter(r=>r.monthKey<=m.key);
+    return prior.length?prior[prior.length-1].to:(b.basePrices[country]||10);
+  });
+}
+
+function genProducts(brand,country,months){
+  const b=BRANDS[brand];
+  const total=genSales(brand,country,months).reduce((a,v)=>a+v,0);
+  const sh=[0.21,0.16,0.13,0.10,0.09,0.08,0.07,0.06,0.05,0.05];
+  return b.products.map((name,i)=>{
+    const yoy=(sr(i*333+brand.charCodeAt(0)+country.charCodeAt(0))-0.28)*0.28;
+    return{name,share:sh[i],units:Math.round(total*sh[i]),yoy};
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════ */
+// SKU shares (top 10 product distribution, top 5 exposed in filter)
+const SKU_SHARES=[0.21,0.16,0.13,0.10,0.09,0.08,0.07,0.06,0.05,0.05];
+
+let S={cat:'pain',brand:'Panadol',country:'UAE',from:'2024-01',to:'2026-03',sv:'volume',mv:'volume',
+       skuIdx:-1,metric:'volume'}; // metric drives both chart panels globally
+let C={sales:null,price:null,comp:null,monthly:null};
+
+function getMonths(){return ALL_MONTHS.filter(m=>m.key>=S.from&&m.key<=S.to);}
+
+function fmt(n){if(n>=1e6)return(n/1e6).toFixed(2)+'M';if(n>=1e3)return(n/1e3).toFixed(1)+'K';return Math.round(n).toString();}
+function fmtP(p,curr){if(p>=1000)return`${curr} ${(p/1000).toFixed(1)}K`;return`${curr} ${p.toFixed(curr==='KWD'||curr==='BHD'?3:2)}`;}
+
+/* ═══════════════════════════════════════════════════
+   FILTER HANDLERS
+═══════════════════════════════════════════════════ */
+function onCatChange(){
+  S.cat=document.getElementById('selCat').value;
+  populateBrands();
+}
+function onBrandChange(){
+  S.brand=document.getElementById('selBrand').value;
+  populateSKUs();
+}
+function populateBrands(){
+  const sel=document.getElementById('selBrand');
+  sel.innerHTML='';
+  CAT_BRANDS[S.cat].forEach(bk=>{
+    sel.innerHTML+=`<option value="${bk}">${displayName(bk)}</option>`;
+  });
+  S.brand=sel.value;
+  populateSKUs();
+}
+function populateSKUs(){
+  const b=BRANDS[S.brand];
+  const sel=document.getElementById('selSKU');
+  sel.innerHTML='';
+  // "All SKUs" option
+  sel.innerHTML+=`<option value="-1">— All SKUs (Brand Total)</option>`;
+  // Top 5 SKUs
+  if(b&&b.products){
+    b.products.slice(0,5).forEach((prod,i)=>{
+      const short=prod.length>36?prod.substring(0,34)+'…':prod;
+      sel.innerHTML+=`<option value="${i}">Top ${i+1}: ${short}</option>`;
+    });
+  }
+  sel.value='-1';
+  S.skuIdx=-1;
+  // remove active highlight when brand changes
+  sel.classList.remove('sku-active');
+}
+function onSKUChange(){
+  const v=parseInt(document.getElementById('selSKU').value);
+  S.skuIdx=v;
+  const sel=document.getElementById('selSKU');
+  if(v>=0){sel.classList.add('sku-active');}
+  else{sel.classList.remove('sku-active');}
+}
+function onMetricChange(){
+  const v=document.getElementById('selMetric').value;
+  S.metric=v;
+  // sync the in-chart toggle buttons to match
+  S.sv=v; S.mv=v;
+  document.getElementById('tbVol').className='tb '+(v==='volume'?'on':'off');
+  document.getElementById('tbVal').className='tb '+(v==='value'?'on':'off');
+  document.getElementById('mtbVol').className='tb '+(v==='volume'?'on':'off');
+  document.getElementById('mtbVal').className='tb '+(v==='value'?'on':'off');
+  // re-render just the data panels (no full re-render needed)
+  const ms=getMonths();
+  const rawSales=genSales(S.brand,S.country,ms);
+  const sales=applySkuMult(rawSales);
+  renderSalesChart(ms,sales);
+  renderMonthlyChart(ms,sales);
+  renderMonthlyTable(ms,sales);
+}
+function applyFilters(){
+  S.cat     =document.getElementById('selCat').value;
+  S.brand   =document.getElementById('selBrand').value;
+  S.country =document.getElementById('selCountry').value;
+  S.from    =document.getElementById('fromDate').value;
+  S.to      =document.getElementById('toDate').value;
+  // sync metric dropdown → sv/mv
+  const m=document.getElementById('selMetric').value;
+  S.metric=m; S.sv=m; S.mv=m;
+  document.getElementById('tbVol').className='tb '+(m==='volume'?'on':'off');
+  document.getElementById('tbVal').className='tb '+(m==='value'?'on':'off');
+  document.getElementById('mtbVol').className='tb '+(m==='volume'?'on':'off');
+  document.getElementById('mtbVal').className='tb '+(m==='value'?'on':'off');
+  onSKUChange(); // read SKU selection
+  render();
+}
+// Helper: get sales multiplier for selected SKU
+function skuMult(){return S.skuIdx>=0?SKU_SHARES[S.skuIdx]:1.0;}
+// Helper: get SKU display name
+function skuLabel(){
+  if(S.skuIdx<0)return null;
+  const prod=BRANDS[S.brand].products[S.skuIdx]||'';
+  return prod.length>40?prod.substring(0,38)+'…':prod;
+}
+// Helper: apply SKU multiplier to sales array
+function applySkuMult(arr){const m=skuMult();return m===1.0?arr:arr.map(v=>Math.round(v*m));}
+function setSV(v){
+  S.sv=v; S.metric=v;
+  document.getElementById('tbVol').className='tb '+(v==='volume'?'on':'off');
+  document.getElementById('tbVal').className='tb '+(v==='value'?'on':'off');
+  // sync global metric dropdown
+  document.getElementById('selMetric').value=v;
+  renderSalesChart(getMonths());
+}
+function setMV(v){
+  S.mv=v;
+  ['Vol','Val','Prc'].forEach((x,i)=>{
+    document.getElementById('mtb'+x).className='tb '+(['volume','value','price'][i]===v?'on':'off');
+  });
+  // sync global metric dropdown for volume/value (not for price view)
+  if(v==='volume'||v==='value'){
+    S.metric=v; S.sv=v;
+    document.getElementById('selMetric').value=v;
+    document.getElementById('tbVol').className='tb '+(v==='volume'?'on':'off');
+    document.getElementById('tbVal').className='tb '+(v==='value'?'on':'off');
+  }
+  renderMonthlyChart(getMonths());
+  renderMonthlyTable(getMonths());
+}
+
+/* ═══════════════════════════════════════════════════
+   RENDER ORCHESTRATOR
+═══════════════════════════════════════════════════ */
+function render(){
+  const b=BRANDS[S.brand];
+  const ms=getMonths();
+  if(!ms.length)return;
+  const rawSales=genSales(S.brand,S.country,ms);
+  const sales=applySkuMult(rawSales);       // SKU-adjusted
+  const prices=genPrices(S.brand,S.country,ms);
+  const allRevs=(b.priceRevisions[S.country]||[])
+    .filter(r=>r.monthKey>=S.from&&r.monthKey<=S.to)
+    .sort((a,c)=>a.monthKey.localeCompare(c.monthKey));
+  const curr=CURR[S.country]||'AED';
+  const isSku=S.skuIdx>=0;
+  const skuName=skuLabel();
+
+  /* brand bar */
+  document.getElementById('bdot').style.background=b.color;
+  document.getElementById('bname').textContent=displayName(S.brand);
+  document.getElementById('bcat').textContent=CATEGORIES[S.cat].label;
+  document.getElementById('bcountry').textContent=FLAGS[S.country]+' '+S.country;
+  document.getElementById('bperiod').textContent=`${ms[0].label} – ${ms[ms.length-1].label}`;
+  document.getElementById('bcurr').textContent=curr;
+  document.getElementById('compCtry').textContent=S.country;
+  // update Value option label with current currency
+  const valOpt=document.querySelector('#selMetric option[value="value"]');
+  if(valOpt) valOpt.textContent=`💰 Value (${curr})`;
+  // SKU pill in brand bar
+  const skuPill=document.getElementById('bskuPill');
+  if(isSku&&skuName){
+    document.getElementById('bskuName').textContent=skuName;
+    skuPill.style.display='flex';
+    skuPill.style.background='rgba(245,158,11,.12)';
+    skuPill.style.color='var(--amb)';
+  } else {
+    skuPill.style.display='none';
+  }
+
+  /* KPIs — show SKU share context when SKU is selected */
+  const totalU=sales.reduce((a,v)=>a+v,0);
+  const totalV=sales.reduce((s,v,i)=>s+v*prices[i],0);
+  const avgP=prices.reduce((a,v)=>a+v,0)/prices.length;
+  const rc=allRevs.length;
+  const rawShare=b.ownShare||30;
+  const skuSharePct=isSku?(rawShare*skuMult()).toFixed(1):rawShare;
+  const prevShare=isSku?+((rawShare*skuMult())-0.4).toFixed(1):+(rawShare-1.8).toFixed(1);
+  const skuContrib=isSku?`(${(skuMult()*100).toFixed(0)}% of brand)`:'(Brand total)';
+
+  document.getElementById('k1').textContent=fmt(totalU)+' Units';
+  document.getElementById('k1s').className='ksub pos';
+  document.getElementById('k1s').innerHTML=`↑ 8.2% vs prior period <span style="color:var(--t3);font-size:10px">${skuContrib}</span>`;
+  document.getElementById('k2').textContent=curr+' '+fmt(totalV);
+  document.getElementById('k2s').className='ksub pos';
+  document.getElementById('k2s').innerHTML=`↑ 12.4% vs prior period`;
+  document.getElementById('k3').textContent=fmtP(avgP,curr);
+  document.getElementById('k3s').className='ksub '+(rc?'neg':'pos');
+  document.getElementById('k3s').textContent=rc+' revision'+(rc!==1?'s':'')+' in period';
+  document.getElementById('k4').textContent=skuSharePct+'%';
+  document.getElementById('k4s').className='ksub pos';
+  document.getElementById('k4s').innerHTML=`↑ ${isSku?'0.4':'1.8'}pp (prev: ${prevShare}%)`;
+  document.getElementById('k5').textContent=rc;
+  document.getElementById('k5s').className='ksub '+(rc>2?'neg':'neu');
+  document.getElementById('k5s').textContent=rc===0?'No changes in period':rc===1?'1 price change':'Multiple price changes';
+
+  renderSalesChart(ms,sales);
+  renderPriceChart(ms,prices,allRevs,curr,b.color);
+  renderProducts(ms);
+  renderCompetitors(b);
+  renderMonthlyChart(ms,sales);
+  renderMonthlyTable(ms,sales);
+}
+
+/* ═══════════════════════════════════════════════════
+   SALES CHART
+═══════════════════════════════════════════════════ */
+function renderSalesChart(ms, salesIn){
+  const b=BRANDS[S.brand];
+  const sales=salesIn||applySkuMult(genSales(S.brand,S.country,ms));
+  const prices=genPrices(S.brand,S.country,ms);
+  const data=S.sv==='volume'?sales:sales.map((v,i)=>Math.round(v*prices[i]));
+  const curr=CURR[S.country]||'AED';
+  const isSku=S.skuIdx>=0;
+  const chartTitle=isSku?`SKU ${S.skuIdx+1}: ${skuLabel()||''}`:displayName(S.brand);
+  const subEl=document.getElementById('salesChartSub');
+  if(subEl) subEl.innerHTML=isSku
+    ?`<span style="color:var(--amb);font-weight:700">▶ SKU ${S.skuIdx+1}</span> · ${skuLabel()||''}`
+    :'Monthly volume &amp; value — selected period';
+  if(C.sales)C.sales.destroy();
+  const ctx=document.getElementById('cSales').getContext('2d');
+  const g=ctx.createLinearGradient(0,0,0,240);
+  g.addColorStop(0,b.color+'55');g.addColorStop(1,b.color+'08');
+  C.sales=new Chart(ctx,{
+    type:'bar',
+    data:{labels:ms.map(m=>m.label),datasets:[{
+      label:S.sv==='volume'?'Units':'Value',type:'bar',
+      data,backgroundColor:b.color+(isSku?'88':'55'),borderColor:b.color,borderWidth:isSku?2:1.5,borderRadius:4,
+    },{
+      label:'Trend',type:'line',data,
+      borderColor:b.color,backgroundColor:'transparent',
+      borderWidth:2.5,pointRadius:0,tension:0.4,yAxisID:'y'
+    }]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        title:{display:isSku,text:chartTitle,color:'#f59e0b',font:{size:11,weight:'bold'},padding:{bottom:4}},
+        tooltip:{
+          backgroundColor:'#1a1e30',borderColor:'#252a3d',borderWidth:1,
+          titleColor:'#e8eaf0',bodyColor:'#8b92ad',padding:10,
+          callbacks:{
+            title:c=>{const mo=ms[c[0].dataIndex];return mo?mo.lbl2:'';},
+            label:c=>S.sv==='volume'?` ${fmt(c.parsed.y)} units`:` ${curr} ${fmt(c.parsed.y)}`
+          }
+        }
+      },
+      scales:{
+        x:{grid:{color:'#252a3d'},ticks:{color:'#4d5470',maxTicksLimit:12,font:{size:10}}},
+        y:{grid:{color:'#252a3d'},ticks:{color:'#4d5470',font:{size:10},callback:v=>fmt(v)}}
+      }
+    }
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   PRICE CHART + REVISION TABLE
+═══════════════════════════════════════════════════ */
+function renderPriceChart(ms,prices,revs,curr,bcolor){
+  document.getElementById('revBadge').textContent=`${revs.length} revision${revs.length!==1?'s':''}`;
+  if(C.price)C.price.destroy();
+  const ctx=document.getElementById('cPrice').getContext('2d');
+  C.price=new Chart(ctx,{
+    type:'line',
+    data:{labels:ms.map(m=>m.label),datasets:[{
+      data:prices,borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,.08)',
+      borderWidth:2.5,fill:true,tension:0,stepped:'before',
+      pointRadius:ms.map(m=>revs.some(r=>r.monthKey===m.key)?7:2),
+      pointBackgroundColor:'#f59e0b',
+      pointBorderColor:ms.map(m=>revs.some(r=>r.monthKey===m.key)?'#fff':'transparent'),
+      pointBorderWidth:2
+    }]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{
+        backgroundColor:'#1a1e30',borderColor:'#252a3d',borderWidth:1,
+        titleColor:'#e8eaf0',bodyColor:'#8b92ad',padding:10,
+        callbacks:{label(c){
+          const rev=revs.find(r=>r.monthKey===ms[c.dataIndex]?.key);
+          const lines=[` ${curr} ${c.parsed.y.toFixed(curr==='KWD'||curr==='BHD'?3:2)}`];
+          if(rev)lines.push(` ▲ ${rev.reason}`);
+          return lines;
+        }}
+      }},
+      scales:{
+        x:{grid:{color:'#252a3d'},ticks:{color:'#4d5470',maxTicksLimit:8,font:{size:10}}},
+        y:{grid:{color:'#252a3d'},ticks:{color:'#4d5470',font:{size:10},
+          callback:v=>v>=1000?(v/1000).toFixed(1)+'K':v.toFixed(v<5?2:1)}}
+      }
+    }
+  });
+
+  /* Revision table */
+  if(!revs.length){
+    document.getElementById('revTable').innerHTML='<div class="no-rev">✓ No price revisions in selected period</div>';
+    return;
+  }
+  let h=`<table class="rtbl"><thead><tr><th>Month</th><th>Old Price</th><th>New Price</th><th>Δ</th><th>Reason</th></tr></thead><tbody>`;
+  revs.forEach(r=>{
+    const d=r.to-r.from;
+    const pct=((d/r.from)*100).toFixed(1);
+    const dir=d>0?'up':'dn';
+    const ml=ALL_MONTHS.find(m=>m.key===r.monthKey)?.label||r.monthKey;
+    h+=`<tr>
+      <td style="font-weight:700">${ml}</td>
+      <td style="color:var(--t2)">${curr} ${r.from.toFixed(curr==='KWD'||curr==='BHD'?3:2)}</td>
+      <td class="r${dir}">${curr} ${r.to.toFixed(curr==='KWD'||curr==='BHD'?3:2)}</td>
+      <td><span class="rpill ${dir}">${d>0?'↑':'↓'} ${Math.abs(pct)}%</span></td>
+      <td style="color:var(--t2);font-size:11px">${r.reason}</td>
+    </tr>`;
+  });
+  h+='</tbody></table>';
+  document.getElementById('revTable').innerHTML=h;
+}
+
+/* ═══════════════════════════════════════════════════
+   PRODUCTS TABLE
+═══════════════════════════════════════════════════ */
+function renderProducts(ms){
+  const prods=genProducts(S.brand,S.country,ms);
+  const max=Math.max(...prods.map(p=>p.units));
+  const body=document.getElementById('prodBody');
+  body.innerHTML='';
+  const isSku=S.skuIdx>=0;
+  prods.forEach((p,i)=>{
+    const rc=i===0?'g':i===1?'s':i===2?'b':'n';
+    const bw=Math.round(p.units/max*100);
+    const pos=p.yoy>=0;
+    const isSelected=isSku&&i===S.skuIdx;
+    const rowCls=isSelected?'sku-row-hi':'';
+    // SKU badge if top-5
+    const skuBadge=i<5?`<span class="sku-tag" style="${isSelected?'background:rgba(245,158,11,.3);':''}">SKU ${i+1}</span> `:'';
+    // selected marker
+    const selMark=isSelected?`<span style="color:var(--amb);font-size:14px;margin-right:2px">▶</span>`:'';
+    body.innerHTML+=`<tr class="${rowCls}">
+      <td><span class="rnk ${rc}">${i+1}</span></td>
+      <td style="max-width:190px">
+        ${selMark}${skuBadge}
+        <div style="font-size:12px;font-weight:${isSelected?'700':'600'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${isSelected?'var(--amb)':'inherit'}" title="${p.name}">${p.name}</div>
+      </td>
+      <td>
+        <div style="font-size:13px;font-weight:700;color:${isSelected?'var(--amb)':'inherit'}">${fmt(p.units)}</div>
+        <div class="bbar2"><div class="bfil" style="width:${bw}%;${isSelected?'background:var(--amb);':''}"></div></div>
+      </td>
+      <td style="color:var(--t2)">${(p.share*100).toFixed(1)}%</td>
+      <td style="color:${pos?'var(--grn)':'var(--red)'};font-weight:700">${pos?'↑':'↓'} ${(Math.abs(p.yoy)*100).toFixed(1)}%</td>
+    </tr>`;
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   COMPETITORS
+═══════════════════════════════════════════════════ */
+function renderCompetitors(b){
+  const ms=getMonths();
+  const myS=b.ownShare||30;
+  const cS=b.compShare;
+  const oth=Math.max(0,100-myS-cS.reduce((a,v)=>a+v,0));
+  const labels=[displayName(S.brand),...b.competitors.map(c=>c.name),'Others'];
+  const data=[myS,...cS,+oth.toFixed(1)];
+  const colors=[b.color,...b.competitors.map(c=>c.color),'#3d4460'];
+
+  if(C.comp)C.comp.destroy();
+  const ctx=document.getElementById('cComp').getContext('2d');
+  C.comp=new Chart(ctx,{
+    type:'doughnut',
+    data:{labels,datasets:[{data,backgroundColor:colors.map(c=>c+'bb'),borderColor:colors,borderWidth:2,hoverOffset:8}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'right',labels:{color:'#8b92ad',font:{size:10},padding:6,boxWidth:11,boxHeight:11}},
+        tooltip:{backgroundColor:'#1a1e30',borderColor:'#252a3d',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8b92ad',
+          callbacks:{label:c=>` ${c.label}: ${c.parsed.toFixed(1)}%`}}
+      },cutout:'60%'}
+  });
+
+  const maxC=Math.max(...cS);
+  let h='';
+  b.competitors.forEach((c,i)=>{
+    const bw=Math.round(cS[i]/maxC*100);
+    h+=`<div class="citem">
+      <span class="cnum">${i+1}</span>
+      <span class="cdot" style="background:${c.color}"></span>
+      <span class="cname">${c.name}</span>
+      <div class="cbar"><div class="cbarIn" style="width:${bw}%;background:${c.color}"></div></div>
+      <span class="cshare">${cS[i]}%</span>
+    </div>`;
+  });
+  document.getElementById('compList').innerHTML=h;
+}
+
+/* ═══════════════════════════════════════════════════
+   MONTHLY CHART
+═══════════════════════════════════════════════════ */
+function renderMonthlyChart(ms, salesIn){
+  const b=BRANDS[S.brand];
+  const sales=salesIn||applySkuMult(genSales(S.brand,S.country,ms));
+  const prices=genPrices(S.brand,S.country,ms);
+  const curr=CURR[S.country]||'AED';
+  const isSku=S.skuIdx>=0;
+  let data,label,color;
+  if(S.mv==='volume'){data=sales;label='Units';color=isSku?'#f59e0b':b.color;}
+  else if(S.mv==='value'){data=sales.map((v,i)=>Math.round(v*prices[i]));label='Value ('+curr+')';color='#10b981';}
+  else{data=prices;label='Price ('+curr+')';color='#f59e0b';}
+
+  if(C.monthly)C.monthly.destroy();
+  const ctx=document.getElementById('cMonthly').getContext('2d');
+  const g=ctx.createLinearGradient(0,0,0,200);
+  g.addColorStop(0,color+'50');g.addColorStop(1,color+'08');
+  const chartTitle=isSku&&S.mv!=='price'?`SKU: ${skuLabel()||''}`:'';
+  C.monthly=new Chart(ctx,{
+    type:'line',
+    data:{labels:ms.map(m=>m.label),datasets:[{
+      data,borderColor:color,backgroundColor:g,
+      borderWidth:2.5,fill:true,tension:0.4,
+      pointRadius:ms.length<=12?4:2,pointHoverRadius:6,pointBackgroundColor:color
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        title:{display:!!chartTitle,text:chartTitle,color:'#f59e0b',font:{size:11,weight:'bold'},padding:{bottom:4}},
+        tooltip:{
+          backgroundColor:'#1a1e30',borderColor:'#252a3d',borderWidth:1,
+          titleColor:'#e8eaf0',bodyColor:'#8b92ad',padding:10,
+          callbacks:{
+            title:c=>{const mo=ms[c[0].dataIndex];return mo?mo.lbl2:'';},
+            label:c=>S.mv==='price'?` Price: ${curr} ${c.parsed.y.toFixed(2)}`
+              :S.mv==='volume'?` Volume: ${fmt(c.parsed.y)} units`
+              :` Value: ${curr} ${fmt(c.parsed.y)}`
+          }
+        }
+      },
+      scales:{
+        x:{grid:{color:'#252a3d'},ticks:{color:'#4d5470',maxTicksLimit:12,font:{size:10}}},
+        y:{grid:{color:'#252a3d'},ticks:{color:'#4d5470',font:{size:10},callback:v=>S.mv==='price'?v.toFixed(1):fmt(v)}}
+      }
+    }
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   MONTHLY TABLE
+═══════════════════════════════════════════════════ */
+function renderMonthlyTable(ms, salesIn){
+  const b=BRANDS[S.brand];
+  const curr=CURR[S.country]||'AED';
+  const isSku=S.skuIdx>=0;
+  const sales=salesIn||applySkuMult(genSales(S.brand,S.country,ms));
+  const prices=genPrices(S.brand,S.country,ms);
+  const values=sales.map((v,i)=>Math.round(v*prices[i]));
+  const maxVol=Math.max(...sales);
+
+  /* column header – show SKU name if active */
+  const skuHdr=isSku
+    ?`<span class="sku-tag" style="margin-left:4px">SKU ${S.skuIdx+1}</span>`
+    :'';
+  document.getElementById('mtblHead').innerHTML=`<tr>
+    <th>Month</th>
+    <th>Year</th>
+    <th class="right">Sales Volume ${skuHdr}</th>
+    <th>Vol. Trend Bar</th>
+    <th class="right">Sales Value (${curr})</th>
+    <th class="right">Price (${curr})</th>
+    <th class="right">MoM Vol Δ</th>
+    <th class="right">YoY Vol Δ</th>
+    <th>Price Event</th>
+  </tr>`;
+
+  const revs=(b.priceRevisions[S.country]||[]).filter(r=>r.monthKey>=S.from&&r.monthKey<=S.to);
+  const barColor=isSku?'#f59e0b':b.color;
+
+  let rows='';
+  ms.forEach((m,i)=>{
+    const vol=sales[i];
+    const val=values[i];
+    const prc=prices[i];
+    const momVol=i===0?null:(vol-sales[i-1])/sales[i-1]*100;
+    const priorIdx=ms.findIndex(x=>x.month===m.month&&x.year===m.year-1);
+    const yoyVol=priorIdx>=0?(vol-sales[priorIdx])/sales[priorIdx]*100:null;
+    const barW=Math.round(vol/maxVol*100);
+    const rev=revs.find(r=>r.monthKey===m.key);
+
+    const momStr=momVol===null?'<span class="trend-neu">—</span>'
+      :momVol>=0?`<span class="trend-grn">↑ ${momVol.toFixed(1)}%</span>`
+      :`<span class="trend-red">↓ ${Math.abs(momVol).toFixed(1)}%</span>`;
+    const yoyStr=yoyVol===null?'<span class="trend-neu">—</span>'
+      :yoyVol>=0?`<span class="trend-grn">↑ ${yoyVol.toFixed(1)}%</span>`
+      :`<span class="trend-red">↓ ${Math.abs(yoyVol).toFixed(1)}%</span>`;
+    const prcFmt=curr==='KWD'||curr==='BHD'?3:2;
+    const revStr=rev?`<span class="rpill up" style="font-size:10px">▲ ${curr} ${rev.from.toFixed(prcFmt)}→${rev.to.toFixed(prcFmt)}</span>`:'';
+
+    const isHighest=vol===maxVol;
+    rows+=`<tr${isHighest?' class="hi"':''}>
+      <td class="mth-lbl">${m.label}</td>
+      <td style="color:var(--t2)">${m.year}</td>
+      <td class="right" style="font-weight:700;color:${isHighest?'var(--amb)':'inherit'}">${fmt(vol)}</td>
+      <td><div style="width:${barW}px;height:8px;background:${barColor}88;border-radius:4px;min-width:2px;max-width:120px"></div></td>
+      <td class="right">${fmt(val)}</td>
+      <td class="right">${prc.toFixed(prcFmt)}</td>
+      <td class="right">${momStr}</td>
+      <td class="right">${yoyStr}</td>
+      <td>${revStr}</td>
+    </tr>`;
+  });
+  document.getElementById('mtblBody').innerHTML=rows;
+}
+
+/* ═══════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════ */
+populateBrands();
+render();
+</script>
+</body>
+</html>
